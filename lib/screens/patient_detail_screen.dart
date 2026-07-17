@@ -3,10 +3,12 @@ import 'package:provider/provider.dart';
 import '../core/app_design.dart';
 import '../core/models/patient.dart';
 import '../core/providers/patient_provider.dart';
+import '../core/providers/vapi_call_provider.dart';
 import 'add_edit_patient_screen.dart';
 import 'patient_timeline_screen.dart';
 import '../widgets/ai_patient_summary_sheet.dart';
 import 'ai_live_call_screen.dart';
+import 'vapi_call_screen.dart';
 
 class PatientDetailScreen extends StatelessWidget {
   final Patient patient;
@@ -150,12 +152,28 @@ class PatientDetailScreen extends StatelessWidget {
   }
 
   Widget _buildGridMenu(BuildContext context, Patient p) {
+    final vapiProvider = context.watch<VapiCallProvider>();
     final items = [
       _GridItem(Icons.timeline, 'Timeline', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PatientTimelineScreen(patient: p, initialTab: 'Timeline')))),
       _GridItem(Icons.receipt_long, 'Prescriptions', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PatientTimelineScreen(patient: p, initialTab: 'Prescriptions')))),
       _GridItem(Icons.bar_chart, 'Reports', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PatientTimelineScreen(patient: p, initialTab: 'Reports')))),
       _GridItem(Icons.auto_awesome, 'AI Summary', () => AIPatientSummarySheet.show(context, p)),
       _GridItem(Icons.psychology_outlined, 'AI Notes', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AILiveCallScreen(patient: p)))),
+      _GridItem(
+        Icons.phone,
+        vapiProvider.isCalling ? 'Calling...' : 'AI Call',
+        vapiProvider.isCalling
+            ? null
+            : () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => ChangeNotifierProvider.value(
+                    value: vapiProvider,
+                    child: VapiCallScreen(
+                      patientPhone: p.phoneNumber,
+                      patientName: p.name,
+                    ),
+                  ),
+                )),
+      ),
       _GridItem(Icons.add_circle_outline, 'Add Entry', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PatientTimelineScreen(patient: p, initialTab: 'Timeline')))),
     ];
     return Padding(

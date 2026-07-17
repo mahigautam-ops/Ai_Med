@@ -251,4 +251,42 @@ class FirebaseService {
       return [];
     }
   }
+
+  // ── Vapi AI Call Timeline ──────────────────────────────────────────────
+
+  Future<void> addVapiCallEvent({
+    required String patientPhone,
+    required String vapiCallId,
+    required String status,
+    String? transcript,
+    Map<String, dynamic>? aiSummary,
+    String? duration,
+  }) async {
+    try {
+      final ref = await _timelineRef(patientPhone);
+      await ref.add({
+        'type': 'vapi_call',
+        'vapiCallId': vapiCallId,
+        'status': status,
+        'transcript': transcript ?? '',
+        'aiSummary': aiSummary ?? {},
+        'duration': duration ?? '',
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Stream<QuerySnapshot> getVapiCallStream(String patientPhone) {
+    return _db
+        .collection('users')
+        .doc(_cachedDoctorId ?? '')
+        .collection('patients')
+        .doc(patientPhone)
+        .collection('timeline')
+        .where('type', isEqualTo: 'vapi_call')
+        .orderBy('timestamp', descending: true)
+        .snapshots();
+  }
 }

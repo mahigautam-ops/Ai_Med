@@ -3,11 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/theme.dart';
-import 'core/models/patient.dart';
 import 'core/providers/call_provider.dart';
 import 'core/providers/patient_provider.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/providers/ai_settings.dart';
+import 'core/providers/vapi_call_provider.dart';
 import 'screens/in_call_screen.dart';
 import 'screens/main_layout.dart';
 import 'screens/login_screen.dart';
@@ -30,6 +30,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => PatientProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => AiSettingsProvider()..load()),
+        ChangeNotifierProvider(create: (_) => VapiCallProvider()),
         ChangeNotifierProvider(
           create: (ctx) {
             final aiSettings = ctx.read<AiSettingsProvider>();
